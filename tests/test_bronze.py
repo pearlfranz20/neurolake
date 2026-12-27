@@ -45,7 +45,7 @@ def test_reingest_replaces_partition(tmp_path):
     second = bronze.ingest(LocalBidsSource(root), lake)
     assert first.run_id != second.run_id
     glob = f"{lake}/bronze/raw_files/*/*/data.parquet"
-    n = duckdb.sql(f"select count(*) from read_parquet('{glob}')").fetchone()[0]
+    n = duckdb.sql(f"select count(*) from read_parquet('{glob}')").fetchall()[0][0]
     assert n == second.n_files  # not doubled
     runs = duckdb.sql(f"select run_id from read_parquet('{lake}/bronze/raw_ingest_runs/*/*/data.parquet')")
     assert runs.fetchall() == [(second.run_id,)]
@@ -73,7 +73,7 @@ class FlakySource:
 
 def _count(lake, table):
     glob = f"{lake}/bronze/{table}/*/*/data.parquet"
-    return duckdb.sql(f"select count(*) from read_parquet('{glob}')").fetchone()[0]
+    return duckdb.sql(f"select count(*) from read_parquet('{glob}')").fetchall()[0][0]
 
 
 def test_content_errors_are_recorded_not_fatal(tmp_path):
