@@ -111,8 +111,8 @@ missing_sidecar_field as (
     where not s.has_unfetched_sidecar
       -- some fields only apply when an entity is present (MEG TaskName needs task-)
       and (r.requires_entity is null
-           or len(list_filter(s.entities, e -> starts_with(e, r.requires_entity || '-'))) > 0)
-      and len(list_filter(string_split(r.field, '|'), f -> list_contains(s.sidecar_keys, f))) = 0
+           or len(list_filter(s.entities, lambda e: starts_with(e, r.requires_entity || '-'))) > 0)
+      and len(list_filter(string_split(r.field, '|'), lambda f: list_contains(s.sidecar_keys, f))) = 0
 ),
 
 fieldmap_intended_for_missing_target as (
@@ -145,7 +145,7 @@ invalid_json as (
 
 duplicate_json_key as (
     select dataset_id, 'duplicate_json_key', 'warning', 'file', path,
-        'key repeated: ' || array_to_string(list_transform(duplicate_keys, k -> regexp_replace(k, '^\$\.?', '')), ', ')
+        'key repeated: ' || array_to_string(list_transform(duplicate_keys, lambda k: regexp_replace(k, '^\$\.?', '')), ', ')
         || ' (the last value is used, as most JSON readers do)'
     from {{ ref('stg_json_docs') }}
     where is_valid_json and len(duplicate_keys) > 0
