@@ -111,8 +111,8 @@ missing_sidecar_field as (
     where not s.has_unfetched_sidecar
       -- some fields only apply when an entity is present (MEG TaskName needs task-)
       and (r.requires_entity is null
-           or len(list_filter(s.entities, e -> starts_with(e, r.requires_entity || '-'))) > 0)
-      and len(list_filter(string_split(r.field, '|'), f -> list_contains(s.sidecar_keys, f))) = 0
+           or len(list_filter(s.entities, lambda e: starts_with(e, r.requires_entity || '-'))) > 0)
+      and len(list_filter(string_split(r.field, '|'), lambda f: list_contains(s.sidecar_keys, f))) = 0
 ),
 
 fieldmap_intended_for_missing_target as (
